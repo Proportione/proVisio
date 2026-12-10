@@ -57,7 +57,7 @@ así que F-A4 queda **no ejercido** (frontera de taxonomía, diferido a Fase 3).
 
 ## Reproducir (offline, €0, sin credenciales)
 
-Requiere solo Python 3.9+ (stdlib). Desde este directorio:
+Requiere solo Python 3.10+ (stdlib; la CI prueba 3.10 y 3.13). Desde este directorio:
 
 ```bash
 # 1) Batería de tests (invariantes del blueprint + E2E)
