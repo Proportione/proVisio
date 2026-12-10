@@ -1,0 +1,37 @@
+{
+ "_nota": "Ejemplo con valores ficticios. Copiar a sitios.json (no versionado) y poner las propiedades reales.",
+ "ventana_dias": 28,
+ "retraso_dias": 3,
+ "sitios": [
+  {
+   "id": "web-a",
+   "dominio": "web-a.example",
+   "gsc": "sc-domain:web-a.example",
+   "ga4": "properties/100000001",
+   "s2_umbral_traza": 30,
+   "s2_medido_hasta": null,
+   "marca": ["web-a"],
+   "eventos_contacto": ["generate_lead", "formulario_envio"],
+   "servicios": {"Consultoría": ["/consultoria/"], "Formación": ["/formacion/"]}
+  },
+  {
+   "id": "web-b",
+   "dominio": "web-b.example",
+   "gsc": "https://web-b.example/",
+   "ga4": "properties/100000002",
+   "s2_umbral_traza": 30,
+   "s2_nota": "GA4 solo cuenta a quien acepta cookies",
+   "marca": ["web-b"],
+   "eventos_contacto": ["generate_lead"]
+  },
+  {
+   "id": "web-c",
+   "dominio": "web-c.example",
+   "gsc": "sc-domain:web-c.example",
+   "ga4": null,
+   "s2_razon_na": "sin GA4 por diseño (analítica sin cookies)",
+   "marca": ["web-c"],
+   "tiendas": {"app_store": "1000000001", "google_play": "com.example.webc", "pais": "es"}
+  }
+ ]
+}
