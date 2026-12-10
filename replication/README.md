@@ -114,6 +114,21 @@ python3 -m provisio.l1_ingesta.captura_web --sitios sitios.json \
     --clave /ruta/a/clave.json --salida snapshot-web/
 ```
 
+Para capturar y publicar el board de una vez (captura → KPI → G3):
+
+```bash
+python3 -m provisio.ciclo_vida.web --sitios sitios.json --clave /ruta/a/clave.json \
+    --salida snapshot-web/ --lista-roja /ruta/fuera/del/repo/lista-roja.txt
+```
+
+El board (`board-web.json`) trae cuatro KPI por web: **visibilidad** (K4: impresiones,
+clics, variación y peso de la marca), **señales de contacto** (K1, «señal web, no lead
+del CRM»), **interés por servicio** (grupos de páginas) y **demanda por país** (de Search
+Console, que existe en todas las webs). El brazo R redacta una frase por KPI con su cifra
+y su cita (M1). La verja **G3** barre el board con una lista de términos que vive fuera
+de este repo y con un patrón de correo; si encuentra algo, no publica el board y sale
+con código 6. Sin lista, también es rojo.
+
 Requiere `google-auth` (solo para acuñar el token). Los tests usan un Google sintético
 (`tests/web_fixtures.py`) y no tocan red. Los snapshots reales no se publican
 (`.gitignore`).
