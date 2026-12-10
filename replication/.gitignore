@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 evaluacion/audit-log.jsonl
 .pytest_cache/
+# Caso D en vivo: la configuración real y los snapshots reales no se publican
+sitios.json
+snapshot-web/
+lista-roja.txt

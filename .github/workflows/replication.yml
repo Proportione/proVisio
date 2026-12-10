@@ -1,0 +1,34 @@
+# Tests del paquete replication/ (solo librería estándar).
+# Corre en un runner de GitHub: el repo es público y no tiene secretos; un runner
+# autoalojado ejecutaría aquí el código de los PR de forks.
+name: replication
+
+on:
+  pull_request:
+    paths: ["replication/**", ".github/workflows/replication.yml"]
+  push:
+    branches: [main]
+    paths: ["replication/**", ".github/workflows/replication.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.13"]
+    defaults:
+      run:
+        working-directory: replication
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tests
+        run: python -m unittest discover -s tests -v
