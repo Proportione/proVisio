@@ -129,6 +129,20 @@ y su cita (M1). La verja **G3** barre el board con una lista de términos que vi
 de este repo y con un patrón de correo; si encuentra algo, no publica el board y sale
 con código 6. Sin lista, también es rojo.
 
+### Pantalla de las tres webs (L5)
+
+```bash
+# Sin credenciales: un snapshot sintético para probarla
+python3 tests/web_fixtures.py snapshot-web/
+python3 -m provisio.l5_presentacion.server --snapshot-web snapshot-web/actual \
+    --lista-roja lista-roja.example.txt       # -> http://localhost:8080/web
+```
+
+Tres columnas, una por web, con la etiqueta de estado de S1, S2 y cada KPI, la frase
+del brazo R y su cita. Escucha solo en `127.0.0.1`. En cada petición vuelve a pasar
+**G3** (si da rojo o falta la lista, no enseña nada) y **G4**: un snapshot de más de 36 h
+se enseña con el aviso «desactualizado» y su fecha.
+
 Requiere `google-auth` (solo para acuñar el token). Los tests usan un Google sintético
 (`tests/web_fixtures.py`) y no tocan red. Los snapshots reales no se publican
 (`.gitignore`).
