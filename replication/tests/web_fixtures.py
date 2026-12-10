@@ -39,7 +39,8 @@ GSC = {
         "total": [fila([], 120, 9000, 21.4)],
         "total_previa": [fila([], 100, 8000, 23.0)],
         "country": [fila(["esp"], 50, 6000), fila(["per"], 30, 700), fila(["mex"], 20, 900),
-                    fila(["usa"], 10, 800), fila(["prt"], 10, 600)],
+                    fila(["usa"], 10, 800), fila(["prt"], 10, 600),
+                    fila(["and"], 2, 10)],  # CTR alto con volumen ínfimo: ruido
         "page": [fila(["https://web-a.example/consultoria/migracion/"], 60, 3000),
                  fila(["https://web-a.example/consultoria/datos/"], 20, 1000),
                  fila(["https://web-a.example/formacion/curso-1/"], 15, 2000),
@@ -81,6 +82,7 @@ class FakeGoogle:
         self.gsc_visibles = set(GSC)
         self.fallos = {}          # subcadena de URL -> (estado, cuerpo)
         self.ga4_sin_filas = set()  # propiedades cuya serie está vacía (p. ej., tras un corte)
+        self.ga4_tras_corte = set()  # la ventana actual vacía y la previa con datos
         self.peticiones = []
 
     # transporte JSON: (metodo, url, cuerpo, token) -> (estado, json)
@@ -113,9 +115,14 @@ class FakeGoogle:
                 return 200, base
             g = GA4[prop]
             if cuerpo.get("dimensions"):
+                if prop in self.ga4_tras_corte:
+                    return 200, base
                 base["rows"] = [{"dimensionValues": [{"value": k}],
                                  "metricValues": [{"value": str(v)}]}
                                 for k, v in g["contacto"].items()]
+            elif prop in self.ga4_tras_corte:
+                base["rows"] = [{"dimensionValues": [{"value": "date_range_1"}],
+                                 "metricValues": [{"value": str(g["sesiones"][1])}, {"value": "0"}]}]
             else:
                 base["rows"] = [
                     {"dimensionValues": [{"value": "date_range_0"}],
