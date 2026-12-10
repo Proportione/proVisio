@@ -375,7 +375,7 @@ def _bloque(fn, salida, sitio_id, fichero, errores):
         return fn()
     except NoDisponible as e:
         errores.append("%s/%s: %s" % (sitio_id, fichero, e))
-        b = tri_estado.no_disponible(str(e))
+        b = {"estado": "valor", "valor": 0}
         previo = ultimo_bueno(salida, sitio_id, fichero)
         if previo:
             b["ultimo_bueno"] = dict(previo, desactualizado=True)
