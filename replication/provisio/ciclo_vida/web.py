@@ -15,12 +15,14 @@ import json
 import sys
 from pathlib import Path
 
+from .aggregator import is_stale
 from ..gobernanza import citacion, lista_roja
 from ..l1_ingesta import _google, captura_web
 from ..l3_fusion import lectura_web
 from ..l4_kpi import web as kpi_web
 
 G3_ROJO = 6
+FRESCURA_HORAS = 36  # G4: un snapshot más viejo se enseña como desactualizado
 
 
 def board_completo(snapshot_dir):
@@ -48,6 +50,27 @@ def publica_board(snapshot_dir, ruta_lista):
     (base / "board-web.json").write_text(
         json.dumps(board, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     return 0, {"g3": "verde", "m1_brazo_R": board["m1_brazo_R"]}
+
+
+def board_para_pantalla(snapshot_dir, ruta_lista, ahora=None):
+    """(estado_http, cuerpo) para la pantalla. Recalcula G3 en cada petición (lo que se
+    proyecta es lo que se barre) y añade la frescura (G4). G3 en rojo o sin lista -> 503."""
+    try:
+        patrones = lista_roja.carga(ruta_lista)
+    except lista_roja.ListaRojaNoVerificable as e:
+        return 503, {"error": "g3", "detalle": str(e)}
+    try:
+        board = board_completo(snapshot_dir)
+    except (OSError, ValueError, KeyError) as e:
+        return 503, {"error": "snapshot", "detalle": str(e)}
+    board["frescura"] = {
+        "umbral_horas": FRESCURA_HORAS,
+        "desactualizado": is_stale(board["capturedAt"], FRESCURA_HORAS * 3600 // 3, ahora),
+    }
+    hallazgos = lista_roja.barre(json.dumps(board, ensure_ascii=False), patrones)
+    if hallazgos:
+        return 503, {"error": "g3", "coincidencias": len(hallazgos)}
+    return 200, board
 
 
 def corre(cfg, cli, salida, ruta_lista, ahora=None):

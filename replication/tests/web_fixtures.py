@@ -149,3 +149,26 @@ class FakeGoogle:
 
 def config():
     return json.loads(json.dumps(CONFIG))
+
+
+def genera_snapshot(salida, ahora=None):
+    """Escribe en `salida` un snapshot sintético completo (para la demo y las capturas
+    de pantalla sin credenciales). Devuelve el código de la captura."""
+    from datetime import datetime, timezone
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from provisio.l1_ingesta import captura_web as cw
+    g = FakeGoogle()
+    ahora = ahora or datetime.now(timezone.utc).replace(microsecond=0)
+    _, previa = cw.ventanas(ahora.date(), 28, 3)
+    g._previas = (previa["inicio"],)
+    codigo, _ = cw.captura(config(), cw.Cliente(g, "token-falso", g.texto), salida, ahora=ahora)
+    return codigo
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) != 2:
+        sys.exit("uso: python3 tests/web_fixtures.py <directorio de salida>")
+    sys.exit(genera_snapshot(sys.argv[1]))
