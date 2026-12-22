@@ -164,6 +164,60 @@ class TestG5CorteDeMedicion(unittest.TestCase):
         self.assertEqual(s2["sesiones"], 950)
 
 
+def cumple(expr, sesion):
+    """Evalúa una FilterExpression de GA4 (orGroup, andGroup, notExpression, inListFilter)."""
+    if "orGroup" in expr:
+        return any(cumple(e, sesion) for e in expr["orGroup"]["expressions"])
+    if "andGroup" in expr:
+        return all(cumple(e, sesion) for e in expr["andGroup"]["expressions"])
+    if "notExpression" in expr:
+        return not cumple(expr["notExpression"], sesion)
+    f = expr["filter"]
+    return sesion[f["fieldName"]] in f["inListFilter"]["values"]
+
+
+# (país, canal): casos del análisis de rebote del 21-dic.
+PERSONAS = [("ES", "Direct"), ("PT", "Direct"), ("ES", "Referral"), ("ES", "Unassigned"), ("PT", "Email"),
+            ("US", "Organic Search"), ("MX", "Organic Search"), ("SG", "Organic Social"), ("US", "Email"),
+            ("UA", "AI Assistant")]
+ROBOTS = [("SG", "Direct"), ("US", "Direct"), ("CN", "Direct"), ("US", "Referral"), ("SG", "Referral"),
+          ("(not set)", "Unassigned"), ("(not set)", "Direct"), ("BR", "Direct")]
+
+
+class TestG6SinRobots(unittest.TestCase):
+    def cuenta(self, pais, canal):
+        return cumple(cw.FILTRO_SIN_ROBOTS, {"countryId": pais, "sessionDefaultChannelGroup": canal})
+
+    def test_los_robots_se_descartan(self):
+        for caso in ROBOTS:
+            self.assertFalse(self.cuenta(*caso), caso)
+
+    def test_una_sesion_real_no_se_descarta(self):
+        for caso in PERSONAS:
+            self.assertTrue(self.cuenta(*caso), caso)
+
+    def _sesiones(self, g):
+        return [c for m, u, c in g.peticiones
+                if "100000001:runReport" in u and not c.get("dimensions")]
+
+    def test_con_la_clave_las_dos_ventanas_van_filtradas(self):
+        cfg = fx.config()
+        cfg["sitios"][0]["s2_sin_robots"] = True
+        g = google()
+        _, _, salida = corre(g, cfg)
+        (cuerpo,) = self._sesiones(g)
+        self.assertEqual(cuerpo["dimensionFilter"], cw.FILTRO_SIN_ROBOTS)
+        self.assertEqual(len(cuerpo["dateRanges"]), 2)
+        self.assertIs(lee(salida, "web-a", "s2-ga4.json")["sin_robots"], True)
+
+    def test_sin_la_clave_no_se_filtra(self):
+        g = google()
+        _, _, salida = corre(g)
+        (cuerpo,) = self._sesiones(g)
+        self.assertNotIn("dimensionFilter", cuerpo)
+        self.assertIs(lee(salida, "web-a", "s2-ga4.json")["sin_robots"], False)
+
+
 class TestAgregadosYTiendas(unittest.TestCase):
     def setUp(self):
         self.codigo, self.meta, self.salida = corre(google())

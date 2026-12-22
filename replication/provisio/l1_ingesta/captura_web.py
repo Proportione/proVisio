@@ -24,6 +24,8 @@ Verjas de este módulo (cada una con su test y su mutación en `tests/test_captu
      GA4 -> `na_estructural`. Una respuesta válida sin filas sí es un 0 real.
   G5 Corte de medición — con `s2_medido_hasta`, la ventana de GA4 se recorta a esa
      fecha y, si empieza después, S2 es `no_medido`: no hay serie, no hay «caída».
+  G6 Sin robots — con `s2_sin_robots: true`, las sesiones (las dos ventanas) se cuentan
+     sin robots: se filtra en la consulta (`FILTRO_SIN_ROBOTS`), nunca en la propiedad.
 
 Códigos de salida: 0 todo medido · 2 algún bloque no disponible (snapshot escrito,
 con el último bueno) · 3 G1 · 4 configuración · 5 salida mayor que el tope.
@@ -54,6 +56,19 @@ PLAY = "https://play.google.com/store/apps/details?id={id}&hl=es&gl=ES"
 TOPE_SALIDA_BYTES = 2 * 1024 * 1024
 TOP_PAISES = 10
 OK, PARCIAL, G1_ROJO, CONFIG_MAL, SALIDA_GRANDE = 0, 2, 3, 4, 5
+
+
+# Robot (22-dic-2026): sesión sin origen humano (Direct, Referral o Unassigned) desde fuera
+# de España y Portugal, incluido el país «(not set)». Todo lo demás es persona: España y
+# Portugal por cualquier canal, y desde cualquier país quien llega por buscador, correo,
+# red social o asistente de IA. Es el mismo criterio que el resto de la medición de las webs.
+CANALES_SIN_ORIGEN = ["Direct", "Referral", "Unassigned"]
+PAISES_MERCADO = ["ES", "PT"]
+FILTRO_SIN_ROBOTS = {"orGroup": {"expressions": [
+    {"filter": {"fieldName": "countryId", "inListFilter": {"values": PAISES_MERCADO}}},
+    {"notExpression": {"filter": {"fieldName": "sessionDefaultChannelGroup",
+                                  "inListFilter": {"values": CANALES_SIN_ORIGEN}}}},
+]}}
 
 
 class NoDisponible(Exception):
@@ -265,12 +280,16 @@ def captura_s2(cli, sitio, actual, previa):
     if hasta and hasta < actual["fin"]:
         ventana["fin"] = hasta
     url = GA4_DATA + "/" + sitio["ga4"] + ":runReport"
-    d = cli.json("ga4_data", "POST", url, {
+    sin_robots = bool(sitio.get("s2_sin_robots"))
+    cuerpo = {
         "dateRanges": [{"startDate": ventana["inicio"], "endDate": ventana["fin"]},
                        {"startDate": previa["inicio"], "endDate": previa["fin"]}],
         "metrics": [{"name": "sessions"}, {"name": "keyEvents"}],
         "returnPropertyQuota": True,
-    }, forma=_ga4_es_respuesta)
+    }
+    if sin_robots:
+        cuerpo["dimensionFilter"] = FILTRO_SIN_ROBOTS
+    d = cli.json("ga4_data", "POST", url, cuerpo, forma=_ga4_es_respuesta)
     _anota_cuota(cli, d)
     m = _metricas(d, 2)
     ses, clave = m.get("date_range_0", [0.0, 0.0])
@@ -297,7 +316,7 @@ def captura_s2(cli, sitio, actual, previa):
         "dias_medidos": (date.fromisoformat(ventana["fin"])
                          - date.fromisoformat(ventana["inicio"])).days + 1,
         "medido_hasta": hasta,
-        "sesiones": int(ses), "sesiones_previa": int(ses_previa),
+        "sesiones": int(ses), "sesiones_previa": int(ses_previa), "sin_robots": sin_robots,
         "umbral_traza": sesiones["umbral"],
         "eventos_clave": int(clave),
         "contacto": contacto,

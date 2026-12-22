@@ -10,6 +10,7 @@
    "ga4": "properties/100000001",
    "s2_umbral_traza": 30,
    "s2_medido_hasta": null,
+   "s2_sin_robots": true,
    "marca": ["web-a"],
    "eventos_contacto": ["generate_lead", "formulario_envio"],
    "servicios": {"Consultoría": ["/consultoria/"], "Formación": ["/formacion/"]}
