@@ -1,6 +1,6 @@
 # Sector variants — from methodology to product line
 
-> **Status: design, 2026-08-14.** No code has been written for any variant. This
+> **Status: design, 2026-08-14.** This repository contains no code for any variant. This
 > file records a scoping decision so that the boundary between the *method* and
 > the *products derived from it* is explicit in the repository from the start.
 
@@ -80,6 +80,8 @@ negotiation and would have misled the reader it was chosen to serve.
 - **Why it is a variant and not a tenant**: the KPI vocabulary is not a
   reweighting of a generic funnel — the denominator changes from "audience" to
   "audience that decides".
+- **How influence is measured, and what may not be called influence**:
+  [INFLUENCIA.md](INFLUENCIA.md).
 
 ### 2. proVisio Educatio — education and training
 
@@ -116,4 +118,4 @@ variants are relevant to the research line only in that the empirical case
 studies announced in [README](README.md#status) are drawn from these three
 sectors, which is what made the boundary visible in the first place.
 
-No variant currently exists as running code.
+No variant exists as running code in this repository.
