@@ -29,17 +29,18 @@ questionnaire is published. The indicators most relevant to influence are:
 | DNR item | What it measures |
 |---|---|
 | Q5B — brands used to access news online in the last week | Weekly brand reach |
-| Q5BI — of those, used on 3 days or more | Habitual use / loyalty |
+| Q5BI — of those, used on 3 days or more (2025 UK questionnaire; not in the published 2026 one) | Habitual use / loyalty |
 | Q6 — "How trustworthy would you say news from the following brands is?" (0–10, plus "haven't heard of this brand") | Brand trust (and awareness) |
 | Q10 — ways of coming across news online | Gateway (direct, search, social, email, aggregators) |
 | Q13 — ways of sharing or taking part in news coverage in an average week | Participation and amplification |
 
 Two limits apply to any outlet that uses these items:
 
-1. **Most outlets are not in the report.** Each market asks about trust in
-   roughly fifteen brands, and brands below a minimum reach are excluded (3% reach in
-   some national editions). A niche or small outlet therefore has **no
-   DNR data about itself**. Only the questions are available.
+1. **Most outlets are not in the report.** Only a limited number of brands fits in
+   each market's survey. The Spanish edition, for example, asks about trust in 15
+   brands and, as a general rule, leaves out those that do not reach 3%
+   (Universidad de Navarra, 2026). A niche or small outlet therefore usually has
+   **no DNR data about itself**. Only the questions are available.
 2. **Same wording does not mean the same sample.** Asking the DNR items of an
    outlet's own readers makes the **wording** comparable to the national
    figures. The **sample** stays different: only readers are reached, and they
@@ -94,9 +95,16 @@ reach, loyalty, gateway, amplification, declared trust and the declared
 composition of respondents. Whether and how these combine into influence is an
 open research question, and nothing here is offered as evidence for it.
 
-## Reference
+## References
 
 Reuters Institute for the Study of Journalism (2026). *Digital News Report 2026*.
 University of Oxford. https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026 ·
 methodology and questionnaire:
 https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/methodology
+
+Reuters Institute for the Study of Journalism (2025). *Digital News Report 2025:
+UK questionnaire* (source of Q5BI).
+https://reutersinstitute.politics.ox.ac.uk/sites/default/files/2025-06/DNR%202025%20UK%20questionnaire%20export%20%28ENG%29.pdf
+
+Universidad de Navarra (2026). *Digital News Report España 2026: metodología*.
+https://www.unav.edu/web/digital-news-report/entradas/-/blogs/metodologia-2
