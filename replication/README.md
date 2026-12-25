@@ -1,4 +1,4 @@
-> **English summary.** This folder is the replication package accompanying the CAPSI 2026 paper *"From digital signals to sector-specific KPIs: an LLM-mediated BI artifact for SMEs"* (Cuervo & Marques). It is a runnable, offline evaluation harness (Apache-2.0, no credentials, no cloud) over frozen first-party data snapshots with per-file provenance (`evaluacion/snapshot/PROVENANCE.md`). `SCHEMA.md` mirrors the paper's Table 1; `TRAZABILIDAD.md` maps every paper claim to code. Run `python3 -m pytest tests -q` (17 tests). Full documentation below is in Spanish.
+> **English summary.** This folder is the replication package accompanying the CAPSI 2026 paper *"From digital signals to sector-specific KPIs: an LLM-mediated BI artifact for SMEs"* (Cuervo & Marques). It is a runnable, offline evaluation harness (Apache-2.0, no credentials, no cloud) over frozen first-party data snapshots with per-file provenance (`evaluacion/snapshot/PROVENANCE.md`). `SCHEMA.md` mirrors the paper's Table 1; `TRAZABILIDAD.md` maps every paper claim to code. Run `python3 -m unittest discover -s tests -v`. Full documentation below is in Spanish.
 
 # ProVisio — artefacto DSR de la tesis (Caso D)
 
@@ -57,7 +57,7 @@ así que F-A4 queda **no ejercido** (frontera de taxonomía, diferido a Fase 3).
 
 ## Reproducir (offline, €0, sin credenciales)
 
-Requiere solo Python 3.9+ (stdlib). Desde este directorio:
+Requiere solo Python 3.10+ (stdlib; la CI prueba 3.10 y 3.13). Desde este directorio:
 
 ```bash
 # 1) Batería de tests (invariantes del blueprint + E2E)
@@ -90,6 +90,62 @@ citación-por-afirmación **M1 = 1,00 del brazo R (determinista)**.
 - **`--live`** (diferido): acuñarían id_token de la SA y llamarían a core-api / BI MCP
   con la doble-auth existente. Los colectores lanzan `NotImplementedError` explícito
   documentando la ruta live; el Incremento 1 no la necesita.
+
+## Caso D en vivo: tres webs (captura diaria)
+
+`provisio/l1_ingesta/captura_web.py` lee en vivo Search Console (S1) y GA4 (S2) de las
+webs de `sitios.json` (no versionado; ver `sitios.example.json`) con una cuenta de
+servicio de **solo lectura**, y escribe un snapshot fechado por web. La pantalla lee ese
+fichero y nunca llama a Google. Solo se guardan agregados: totales, países, grupos de
+páginas por servicio y peso de la marca; ninguna consulta ni URL suelta.
+
+| Estado | Cuándo | ¿Es 0? |
+|---|---|---|
+| `valor` / `traza` | Medido (traza: por debajo del umbral, no accionable) | Puede serlo: una respuesta válida sin filas es un 0 real |
+| `na_estructural` | La web no tiene esa fuente por diseño (p. ej., sin GA4) | No |
+| `no_disponible` | 403, timeout, respuesta vacía o malformada | No: la captura sale con código 2 y se conserva el último dato bueno, marcado `desactualizado` |
+| `no_medido` | Se dejó de medir por decisión (`s2_medido_hasta`) | No: no hay serie, así que no hay «caída» |
+
+Antes de capturar, la verja **G1** comprueba que la cuenta ve **exactamente** las
+propiedades configuradas; si ve una más o una menos, sale con código 3 sin escribir nada.
+
+```bash
+python3 -m provisio.l1_ingesta.captura_web --sitios sitios.json \
+    --clave /ruta/a/clave.json --salida snapshot-web/
+```
+
+Para capturar y publicar el board de una vez (captura → KPI → G3):
+
+```bash
+python3 -m provisio.ciclo_vida.web --sitios sitios.json --clave /ruta/a/clave.json \
+    --salida snapshot-web/ --lista-roja /ruta/fuera/del/repo/lista-roja.txt
+```
+
+El board (`board-web.json`) trae cuatro KPI por web: **visibilidad** (K4: impresiones,
+clics, variación y peso de la marca), **señales de contacto** (K1, «señal web, no lead
+del CRM»), **interés por servicio** (grupos de páginas) y **demanda por país** (de Search
+Console, que existe en todas las webs). El brazo R redacta una frase por KPI con su cifra
+y su cita (M1). La verja **G3** barre el board con una lista de términos que vive fuera
+de este repo y con un patrón de correo; si encuentra algo, no publica el board y sale
+con código 6. Sin lista, también es rojo.
+
+### Pantalla de las tres webs (L5)
+
+```bash
+# Sin credenciales: un snapshot sintético para probarla
+python3 tests/web_fixtures.py snapshot-web/
+python3 -m provisio.l5_presentacion.server --snapshot-web snapshot-web/actual \
+    --lista-roja lista-roja.example.txt       # -> http://localhost:8080/web
+```
+
+Tres columnas, una por web, con la etiqueta de estado de S1, S2 y cada KPI, la frase
+del brazo R y su cita. Escucha solo en `127.0.0.1`. En cada petición vuelve a pasar
+**G3** (si da rojo o falta la lista, no enseña nada) y **G4**: un snapshot de más de 36 h
+se enseña con el aviso «desactualizado» y su fecha.
+
+Requiere `google-auth` (solo para acuñar el token). Los tests usan un Google sintético
+(`tests/web_fixtures.py`) y no tocan red. Los snapshots reales no se publican
+(`.gitignore`).
 
 ## Snapshot congelado (autocontenido)
 

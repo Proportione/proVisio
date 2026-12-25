@@ -1,0 +1,5 @@
+# Lista roja de ejemplo para G3: una expresión regular por línea, sin distinguir mayúsculas.
+# La lista real vive FUERA del repo (contiene nombres que no se pueden publicar):
+# cópiala a lista-roja.txt (no versionado) o pásala con --lista-roja.
+proyecto-secreto-x
+cliente-oculto
