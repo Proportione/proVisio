@@ -109,8 +109,8 @@ negotiation and would have misled the reader it was chosen to serve.
 
 ## Relationship to the research artifact
 
-This file describes a **product** decision, not a research claim. The manuscript
-under pre-publication review introduces the artifact and its method; it makes no
+This file describes a **product** decision, not a research claim. The CAPSI
+2026 paper introduces the artifact and its method; it makes no
 claim about sector variants, and nothing here is offered as evidence for it. The
 variants are relevant to the research line only in that the empirical case
 studies announced in [README](README.md#status) are drawn from these three

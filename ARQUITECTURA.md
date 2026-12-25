@@ -1,6 +1,6 @@
 # Architecture — Proportione Visio
 
-> Companion document to a research artifact described in a manuscript currently under pre-publication review. The accompanying manuscript discusses the methodology and evaluation; this file describes the **as-built architecture** of the public artifact.
+> Companion document to the research artifact described in the CAPSI 2026 paper (see [CITATION.cff](CITATION.cff)). The paper discusses the methodology and evaluation; this file describes the **as-built architecture** of the public artifact.
 
 ## At a glance
 
