@@ -7,11 +7,20 @@ Run with::
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from .auth import current_user
-from .synthetic import TENANT_PROFILES
-from .pages import tenant_template
+# ``streamlit run`` executes this file as a plain script, outside the ``visio``
+# package: relative imports fail and the repository root is not importable.
+ROOT = str(Path(__file__).resolve().parent.parent)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from visio.auth import current_user
+from visio.pages import tenant_template
+from visio.synthetic import TENANT_PROFILES
 
 
 def main() -> None:
@@ -43,4 +52,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # Explicit navigation: otherwise Streamlit lists every file in ``visio/pages/``
+    # as a page of its own, and the template cannot run on its own.
+    st.navigation([st.Page(main, title="Proportione Visio")], position="hidden").run()

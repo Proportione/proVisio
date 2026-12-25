@@ -1,0 +1,27 @@
+# Prueba de humo de la demo pública (visio/), con datos sintéticos.
+# Corre en un runner de GitHub por el mismo motivo que replication.yml.
+name: demo
+
+on:
+  pull_request:
+    paths: ["visio/**", "scripts/**", "requirements.txt", ".github/workflows/demo.yml"]
+  push:
+    branches: [main]
+    paths: ["visio/**", "scripts/**", "requirements.txt", ".github/workflows/demo.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Smoke
+        run: python scripts/smoke.py

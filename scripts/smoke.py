@@ -18,9 +18,37 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from streamlit.testing.v1 import AppTest
+
 from visio import connectors
 from visio.llm import fuse
 from visio.synthetic import TENANT_PROFILES
+
+
+def check_app() -> list[str]:
+    """Run the Streamlit entry point as ``streamlit run`` does, once per tenant."""
+    # Start from what ``streamlit run`` sees: without the repository root on the
+    # path and without the package already imported by this script.
+    sys.path[:] = [p for p in sys.path if p != str(ROOT)]
+    for name in [m for m in sys.modules if m.split(".")[0] == "visio"]:
+        del sys.modules[name]
+
+    app = AppTest.from_file(str(ROOT / "visio" / "app.py"), default_timeout=60).run()
+    if app.exception:
+        return [f"app: {e.value}" for e in app.exception]
+    if not app.sidebar.radio:
+        return ["app: tenant selector not rendered"]
+
+    failures: list[str] = []
+    labels = list(app.sidebar.radio[0].options)
+    if len(labels) != len(TENANT_PROFILES):
+        failures.append(f"app: expected {len(TENANT_PROFILES)} tenants, got {labels}")
+    for label in labels:
+        app.sidebar.radio[0].set_value(label).run()
+        failures += [f"app, {label}: {e.value}" for e in app.exception]
+        if [t.value for t in app.main.title] != [label]:
+            failures.append(f"app, {label}: page title not rendered")
+    return failures
 
 
 def main() -> int:
@@ -72,13 +100,16 @@ def main() -> int:
         if not (1 <= top_lag <= 5):
             failures.append(f"{tenant_id}: top lag outside expected 1-5d window: {top_lag}")
 
+    # 4. The demo itself opens and renders every tenant.
+    failures += check_app()
+
     if failures:
         print("SMOKE FAILED:")
         for f in failures:
             print(f"  - {f}")
         return 1
 
-    print("SMOKE OK — 3 tenants, 5 connectors, LLM stub recovers lag-3 correlation.")
+    print("SMOKE OK — 3 tenants, 5 connectors, LLM stub recovers lag-3 correlation, app renders.")
     return 0
 
 
